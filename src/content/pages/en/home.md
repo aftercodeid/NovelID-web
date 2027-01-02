@@ -5,7 +5,6 @@ hero:
   eyebrow: "Official Support Site"
   title: "Find your next chapter."
   tagline: "NovelID is an app for reading novels in your language, on pages that feel like paper — no account needed to start reading. This site carries the official policies, account information, and support required for Google Play and the App Store."
-  note: "This site is not the app itself. Official store download links will appear here once NovelID launches on Google Play & the App Store."
 specimen:
   chapter: "Chapter 01 · The Northern Fortress"
   first: "Snow had buried the road by the time Laras saw the northern fortress, a black shape under a sky with no moon."

@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ThemeSwitch from "./ThemeSwitch.astro";
+import { APP_LINKS } from "../lib/appLinks";
 
 interface HomeData {
   title: string;
@@ -52,8 +53,9 @@ interface Props {
 const { locale, data } = Astro.props;
 const { hero, specimen, catalogue, features, pillars, contact } = data;
 
-const primaryCta = locale === "id" ? { href: "/support", label: "Bantuan & FAQ" } : { href: "/en/support", label: "Support & FAQ" };
-const secondaryCta = locale === "id" ? { href: "/privacy", label: "Kebijakan Privasi" } : { href: "/en/privacy", label: "Privacy Policy" };
+const openAppLabel = locale === "id" ? "Mulai Membaca" : "Start Reading";
+const supportCta = locale === "id" ? { href: "/support", label: "Bantuan & FAQ" } : { href: "/en/support", label: "Support & FAQ" };
+const privacyCta = locale === "id" ? { href: "/privacy", label: "Kebijakan Privasi" } : { href: "/en/privacy", label: "Privacy Policy" };
 const paperLabel = locale === "id" ? "Kertas" : "Paper";
 ---
 
@@ -64,8 +66,21 @@ const paperLabel = locale === "id" ? "Kertas" : "Paper";
       <h1 class="folio-hero__title">{hero.title}</h1>
       <p class="folio-hero__lead">{hero.tagline}</p>
       <div class="folio-hero__actions">
-        <a href={primaryCta.href} class="btn btn-primary">{primaryCta.label}</a>
-        <a href={secondaryCta.href} class="btn btn-ghost">{secondaryCta.label}</a>
+        <a
+          href={APP_LINKS.playStoreUrl}
+          class="btn btn-primary"
+          rel="noopener"
+          data-open-app
+          data-package={APP_LINKS.androidPackage}
+          data-scheme={APP_LINKS.customScheme}
+          data-play-url={APP_LINKS.playStoreUrl}
+          data-app-store-url={APP_LINKS.appStoreUrl}
+          data-delay={APP_LINKS.fallbackDelayMs}
+        >
+          {openAppLabel}
+        </a>
+        <a href={supportCta.href} class="btn btn-ghost">{supportCta.label}</a>
+        <a href={privacyCta.href} class="btn btn-ghost">{privacyCta.label}</a>
       </div>
       {hero.note && <p class="folio-hero__note">{hero.note}</p>}
     </div>
@@ -171,3 +186,44 @@ const paperLabel = locale === "id" ? "Kertas" : "Paper";
     </aside>
   </section>
 </Layout>
+
+<script>
+  const btn = document.querySelector<HTMLAnchorElement>("[data-open-app]");
+  if (btn) {
+    const pkg = btn.dataset.package ?? "com.aftercode.novelid";
+    const scheme = btn.dataset.scheme ?? "novelid";
+    const playUrl = btn.dataset.playUrl ?? `https://play.google.com/store/apps/details?id=${pkg}`;
+    const appStoreUrl = btn.dataset.appStoreUrl ?? playUrl;
+    const delayMs = Number(btn.dataset.delay ?? 1500);
+    const ua = navigator.userAgent;
+
+    if (/Android/i.test(ua)) {
+      // Single tap opens NovelID directly if installed, or opens Google Play Store if not.
+      btn.href =
+        `intent://open#Intent;scheme=${scheme};package=${pkg};` +
+        `S.browser_fallback_url=${encodeURIComponent(playUrl)};end`;
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      btn.href = appStoreUrl;
+      let timer: number | undefined;
+      const cancel = () => {
+        if (timer !== undefined) window.clearTimeout(timer);
+        timer = undefined;
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancel();
+      });
+      window.addEventListener("pagehide", cancel);
+      window.addEventListener("blur", cancel);
+
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        cancel();
+        window.location.href = `${scheme}://open`;
+        timer = window.setTimeout(() => {
+          timer = undefined;
+          if (!document.hidden) window.location.href = appStoreUrl;
+        }, delayMs);
+      });
+    }
+  }
+</script>

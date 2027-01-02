@@ -1,57 +1,91 @@
 ---
 /*
- * Share landing for app links: /n/<novelSlugOrId> (novel) and /c/<chapterId> (chapter).
- * vercel.json rewrites both paths here (Indonesian or English page by Accept-Language).
- * An install with verified App Links never sees this page; for everyone else the script
- * offers the app's custom scheme on Android and falls back to Google Play.
+ * Smart App Link & Store Fallback landing for:
+ *   - /n/<novelSlugOrId>  -> novelid://novel/<id>
+ *   - /c/<chapterId>      -> novelid://chapter/<id>
+ *   - /open, /en/open     -> novelid://open
+ *
+ * When Android App Links (assetlinks.json) or iOS Universal Links (apple-app-site-association)
+ * are verified and the app is installed, the OS opens NovelID directly without loading this page.
+ *
+ * When this page DOES load (app not installed, unverified placeholder fingerprints, or in-app browser):
+ *   - Android: attempts to open the app immediately, falls back automatically to Google Play Store
+ *     after FALLBACK_DELAY_MS if the app did not take over, and wires the primary button to an
+ *     Android `intent://` URI with `S.browser_fallback_url` pointing to Google Play.
+ *   - iOS: attempts the custom scheme and falls back to the placeholder App Store URL.
+ *   - Desktop: displays direct store links without hijacking the tab.
  */
 import Layout from "../layouts/Layout.astro";
 import Logo from "./Logo.astro";
+import { APP_LINKS } from "../lib/appLinks";
 
 interface Props {
   locale: "id" | "en";
+  mode?: "share" | "open";
 }
 
-const { locale } = Astro.props;
-
-const PLAY_URL = "https://play.google.com/store/apps/details?id=com.aftercode.novelid";
+const { locale, mode = "share" } = Astro.props;
 
 const copy =
   locale === "id"
     ? {
         title: "Buka di NovelID",
-        description: "Tautan yang dibagikan dari aplikasi NovelID.",
+        description: "Buka aplikasi NovelID atau unduh dari Google Play.",
+        generic: "Buka aplikasi NovelID",
         novel: "Ada novel yang dibagikan untukmu",
         chapter: "Ada bab yang dibagikan untukmu",
-        body: "Tautan ini terbuka di aplikasi NovelID. Kalau aplikasinya belum terpasang, unduh dari Google Play.",
+        body: "Jika NovelID sudah terpasang, aplikasi akan terbuka otomatis. Kalau belum, kamu akan diarahkan ke Google Play.",
         open: "Buka di NovelID",
         play: "Unduh di Google Play",
-        failed: "NovelID belum terbuka. Pasang dari Google Play, lalu ketuk tautannya lagi.",
+        opening: "Mencoba membuka NovelID…",
+        redirecting: "Aplikasi belum terdeteksi. Mengarahkan ke Google Play…",
       }
     : {
         title: "Open in NovelID",
-        description: "A link shared from the NovelID app.",
+        description: "Open the NovelID app or download it on Google Play.",
+        generic: "Open the NovelID app",
         novel: "A novel was shared with you",
         chapter: "A chapter was shared with you",
-        body: "This link opens in the NovelID app. If the app isn't installed, get it on Google Play.",
+        body: "If NovelID is already installed, the app will open automatically. Otherwise, you'll be redirected to Google Play.",
         open: "Open in NovelID",
         play: "Get it on Google Play",
-        failed: "Couldn't open NovelID. Install it from Google Play, then tap the link again.",
+        opening: "Trying to open NovelID…",
+        redirecting: "App not detected. Redirecting to Google Play…",
       };
+
+const initialHeading = mode === "open" ? copy.generic : copy.novel;
 ---
 
-<Layout title={copy.title} description={copy.description} locale={locale} slug="share" share>
+<Layout title={copy.title} description={copy.description} locale={locale} slug={mode} share>
   <div class="share-wrap">
-    <section class="share" data-share data-failed={copy.failed}>
+    <section
+      class="share"
+      data-share
+      data-package={APP_LINKS.androidPackage}
+      data-scheme={APP_LINKS.customScheme}
+      data-play-url={APP_LINKS.playStoreUrl}
+      data-app-store-url={APP_LINKS.appStoreUrl}
+      data-delay={APP_LINKS.fallbackDelayMs}
+      data-opening={copy.opening}
+      data-redirecting={copy.redirecting}
+    >
       <span class="share__ribbon" aria-hidden="true"></span>
       <div class="share__mark">
         <Logo markOnly height={72} />
       </div>
-      <h1 class="share__title" data-share-title data-chapter={copy.chapter}>{copy.novel}</h1>
+      <h1
+        class="share__title"
+        data-share-title
+        data-generic={copy.generic}
+        data-novel={copy.novel}
+        data-chapter={copy.chapter}
+      >
+        {initialHeading}
+      </h1>
       <p class="share__body">{copy.body}</p>
       <div class="share__actions">
         <a class="btn btn-primary" data-share-open hidden>{copy.open}</a>
-        <a class="btn btn-ghost" href={PLAY_URL} rel="noopener">{copy.play}</a>
+        <a class="btn btn-ghost" data-share-store href={APP_LINKS.playStoreUrl} rel="noopener">{copy.play}</a>
       </div>
       <p class="share__status" role="status" data-share-status></p>
     </section>
@@ -59,43 +93,89 @@ const copy =
 </Layout>
 
 <script>
-  const OPEN_TIMEOUT_MS = 1500;
-  // Matches vercel.json rewrites: /n/<novelSlugOrId> and /c/<chapterId>.
-  const LINK = /^\/(n|c)\/([a-zA-Z0-9-]{1,128})\/?$/;
+  const SHARE_LINK = /^\/(n|c)\/([a-zA-Z0-9-]{1,128})\/?$/;
 
   const root = document.querySelector<HTMLElement>("[data-share]");
   const title = root?.querySelector<HTMLElement>("[data-share-title]");
-  const open = root?.querySelector<HTMLAnchorElement>("[data-share-open]");
+  const openBtn = root?.querySelector<HTMLAnchorElement>("[data-share-open]");
+  const storeBtn = root?.querySelector<HTMLAnchorElement>("[data-share-store]");
   const status = root?.querySelector<HTMLElement>("[data-share-status]");
-  const match = LINK.exec(window.location.pathname);
 
-  if (root && title && open && status && match) {
-    const [, kind, id] = match;
-    if (kind === "c" && title.dataset.chapter) title.textContent = title.dataset.chapter;
+  if (root && title && openBtn && storeBtn && status) {
+    const pkg = root.dataset.package ?? "com.aftercode.novelid";
+    const scheme = root.dataset.scheme ?? "novelid";
+    const playUrl = root.dataset.playUrl ?? `https://play.google.com/store/apps/details?id=${pkg}`;
+    const appStoreUrl = root.dataset.appStoreUrl ?? playUrl;
+    const delayMs = Number(root.dataset.delay ?? 1500);
 
-    if (/Android/i.test(navigator.userAgent)) {
-      open.href = `novelid://${kind === "n" ? "novel" : "chapter"}/${id}`;
-      open.hidden = false;
+    // Resolve deep-link route from current pathname
+    const match = SHARE_LINK.exec(window.location.pathname);
+    let deepPath = "open";
+    if (match) {
+      const [, kind, id] = match;
+      if (kind === "c") {
+        deepPath = `chapter/${id}`;
+        if (title.dataset.chapter) title.textContent = title.dataset.chapter;
+      } else {
+        deepPath = `novel/${id}`;
+        if (title.dataset.novel) title.textContent = title.dataset.novel;
+      }
+    } else if (title.dataset.generic) {
+      title.textContent = title.dataset.generic;
+    }
 
-      let timer: number | undefined;
-      const cancel = () => {
-        if (timer !== undefined) window.clearTimeout(timer);
+    const ua = navigator.userAgent;
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const customSchemeUrl = `${scheme}://${deepPath}`;
+
+    let timer: number | undefined;
+    const cancelFallback = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) cancelFallback();
+    });
+    window.addEventListener("pagehide", cancelFallback);
+    window.addEventListener("blur", cancelFallback);
+
+    const launchWithStoreFallback = (appUrl: string, fallbackUrl: string) => {
+      cancelFallback();
+      status.textContent = root.dataset.opening ?? "";
+      window.location.href = appUrl;
+      timer = window.setTimeout(() => {
         timer = undefined;
-      };
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) cancel();
-      });
-      window.addEventListener("pagehide", cancel);
-      window.addEventListener("blur", cancel);
+        if (!document.hidden) {
+          status.textContent = root.dataset.redirecting ?? "";
+          window.location.replace(fallbackUrl);
+        }
+      }, delayMs);
+    };
 
-      open.addEventListener("click", () => {
-        cancel();
-        status.textContent = "";
-        timer = window.setTimeout(() => {
-          timer = undefined;
-          if (!document.hidden) status.textContent = root.dataset.failed ?? "";
-        }, OPEN_TIMEOUT_MS);
+    if (isAndroid) {
+      // Android intent:// opens the installed app directly OR falls back natively to Google Play.
+      const intentUrl =
+        `intent://${deepPath}#Intent;scheme=${scheme};package=${pkg};` +
+        `S.browser_fallback_url=${encodeURIComponent(playUrl)};end`;
+
+      openBtn.href = intentUrl;
+      openBtn.hidden = false;
+
+      // Auto-attempt app launch on arrival; redirect to Google Play if the app isn't installed.
+      launchWithStoreFallback(customSchemeUrl, playUrl);
+    } else if (isIOS) {
+      openBtn.href = customSchemeUrl;
+      openBtn.hidden = false;
+      storeBtn.href = appStoreUrl;
+
+      openBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        launchWithStoreFallback(customSchemeUrl, appStoreUrl);
       });
+
+      launchWithStoreFallback(customSchemeUrl, appStoreUrl);
     }
   }
 </script>

@@ -18,7 +18,7 @@ export default defineConfig({
   site: "https://novelid.app",
   integrations: [
     sitemap({
-      // The share landing is served only through /n/… and /c/… (vercel.json); never list it.
+      // Share landing is served only through /n/… and /c/… (vercel.json); never list it.
       filter: (page) => !/\/share\/?$/.test(page),
       i18n: {
         defaultLocale: "id",

@@ -5,7 +5,6 @@ hero:
   eyebrow: "Situs Pendukung Resmi"
   title: "Temukan bab berikutnya."
   tagline: "NovelID adalah aplikasi membaca novel dalam bahasamu, di halaman yang terasa seperti kertas — tanpa perlu akun untuk mulai membaca. Situs ini memuat kebijakan resmi, informasi akun, dan dukungan untuk Google Play serta App Store."
-  note: "Halaman ini bukan aplikasinya. Tautan unduhan resmi akan muncul di sini begitu NovelID rilis di Google Play & App Store."
 specimen:
   chapter: "Bab 01 · Benteng Utara"
   first: "Salju sudah menimbun jalan ketika Laras melihat benteng utara, sebuah bayangan hitam di bawah langit tanpa bulan."
