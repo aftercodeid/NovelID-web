@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://novelid.app/sitemap-index.xml
+Sitemap: https://novelid.aftercode.my.id/sitemap-index.xml

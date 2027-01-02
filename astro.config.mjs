@@ -15,7 +15,7 @@ function stripHtmlComments() {
 }
 
 export default defineConfig({
-  site: "https://novelid.app",
+  site: "https://novelid.aftercode.my.id",
   integrations: [
     sitemap({
       // Share landing is served only through /n/… and /c/… (vercel.json); never list it.
