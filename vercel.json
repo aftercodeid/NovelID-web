@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/help", "destination": "/support", "permanent": true },
+    { "source": "/en/help", "destination": "/en/support", "permanent": true },
+    { "source": "/share", "destination": "/", "permanent": false },
+    { "source": "/en/share", "destination": "/en", "permanent": false }
+  ],
+  "rewrites": [
+    {
+      "source": "/:kind(n|c)/:id([a-zA-Z0-9-]{1,128})",
+      "has": [{ "type": "header", "key": "accept-language", "value": "^(id|in)([-,;].*)?$" }],
+      "destination": "/share/index.html"
+    },
+    {
+      "source": "/:kind(n|c)/:id([a-zA-Z0-9-]{1,128})",
+      "destination": "/en/share/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/:kind(n|c)/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    }
+  ]
+}

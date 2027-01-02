@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <!-- Exact adaptive launcher icon from novelid-mobile ic_launcher_background.xml + ic_launcher_foreground.xml -->
+  <rect width="108" height="108" rx="24" fill="#F6EEDC"/>
+  <g transform="translate(15 15) scale(0.65)">
+    <rect x="20" y="20" width="20" height="82" rx="3" fill="#1F1A17"/>
+    <rect x="20" y="32" width="20" height="4" fill="#C98200"/>
+    <rect x="80" y="20" width="20" height="82" rx="3" fill="#1F1A17"/>
+    <rect x="80" y="84" width="20" height="4" fill="#C98200"/>
+    <path d="M40 20H56L80 102H64L40 20Z" fill="#B02F63"/>
+    <rect x="12" y="102" width="96" height="6" rx="2" fill="#1F1A17"/>
+  </g>
+</svg>

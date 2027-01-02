@@ -1,0 +1,8 @@
+---
+import HomePage from "../components/HomePage.astro";
+import { getEntry } from "astro:content";
+
+const entry = await getEntry("pages", "id/home");
+---
+
+<HomePage locale="id" data={entry!.data as any} />

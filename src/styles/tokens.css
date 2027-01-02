@@ -1,0 +1,293 @@
+/*
+ * NovelID Design System tokens — exact values from novelid-mobile/NovelPalettes.kt.
+ * Supports all 4 NovelID themes: Light (default), Sepia, Sage, and Dark.
+ * Falls back to prefers-color-scheme: dark when no explicit [data-theme] is chosen.
+ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #FBF8F4;
+  --surface: #FFFFFF;
+  --surface-2: #F3EDE5;
+  --line: #E5DCD0;
+
+  --ink: #1F1A17;
+  --ink-muted: #62584F;
+  --ink-subtle: #8E8274;
+
+  --brand: #B02F63;
+  --brand-pressed: #8F2350;
+  --on-brand: #FFFFFF;
+  --brand-soft: #FBE7EF;
+  --brand-ink: #8F2350;
+  --logo-brand: #B02F63;
+  --accent: #C98200;
+
+  --paper: #F6EEDC;
+  --paper-ink: #2A231D;
+  --paper-meta: #75664F;
+  --paper-edge: #E3D6BC;
+  --paper-spine: rgba(84, 58, 26, 0.22);
+
+  --success: #2E7D4F;
+  --danger: #C4321C;
+  --warning: #B87700;
+
+  --font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Literata Variable", "Lora Variable", Georgia, "Times New Roman", serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(31, 26, 23, 0.06), 0 4px 14px rgba(31, 26, 23, 0.05);
+  --shadow-page: 8px 10px 26px rgba(84, 58, 26, 0.16), 0 2px 6px rgba(31, 26, 23, 0.08);
+  --shadow-sheet: 0 14px 32px -6px rgba(31, 26, 23, 0.16);
+
+  --grain-opacity: 0.024;
+  --grain-blend: multiply;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="sepia"] {
+  color-scheme: light;
+
+  --bg: #F2E8D5;
+  --surface: #F9F2E4;
+  --surface-2: #E9DCC3;
+  --line: #D9C8A9;
+
+  --ink: #3A2E21;
+  --ink-muted: #66553F;
+  --ink-subtle: #8C7A61;
+
+  --brand: #9E2A57;
+  --brand-pressed: #7F2046;
+  --on-brand: #FFFFFF;
+  --brand-soft: #F1DCDB;
+  --brand-ink: #7F2046;
+  --logo-brand: #9E2A57;
+  --accent: #B87700;
+
+  --paper: #EADBBD;
+  --paper-ink: #3A2E21;
+  --paper-meta: #6B5940;
+  --paper-edge: #D6C29C;
+  --paper-spine: rgba(92, 62, 24, 0.26);
+
+  --success: #2F6E45;
+  --danger: #B02E1A;
+  --warning: #9A6200;
+
+  --shadow-card: 0 1px 2px rgba(58, 46, 33, 0.08), 0 4px 12px rgba(58, 46, 33, 0.06);
+  --shadow-page: 8px 10px 26px rgba(92, 62, 24, 0.22), 0 2px 6px rgba(58, 46, 33, 0.1);
+  --shadow-sheet: 0 14px 32px -6px rgba(58, 46, 33, 0.18);
+
+  --grain-opacity: 0.032;
+  --grain-blend: multiply;
+}
+
+:root[data-theme="sage"] {
+  color-scheme: light;
+
+  --bg: #EDF1E9;
+  --surface: #F7F9F4;
+  --surface-2: #DFE7D8;
+  --line: #C9D4BF;
+
+  --ink: #1D2920;
+  --ink-muted: #4E5D51;
+  --ink-subtle: #7A887B;
+
+  --brand: #A12D5D;
+  --brand-pressed: #82234B;
+  --on-brand: #FFFFFF;
+  --brand-soft: #F0DDE3;
+  --brand-ink: #82234B;
+  --logo-brand: #A12D5D;
+  --accent: #A87100;
+
+  --paper: #DCE7D2;
+  --paper-ink: #213020;
+  --paper-meta: #4F5F4C;
+  --paper-edge: #C4D3B7;
+  --paper-spine: rgba(40, 64, 36, 0.22);
+
+  --success: #2B6B43;
+  --danger: #B0301C;
+  --warning: #926200;
+
+  --shadow-card: 0 1px 2px rgba(29, 41, 32, 0.06), 0 4px 12px rgba(29, 41, 32, 0.06);
+  --shadow-page: 8px 10px 26px rgba(40, 64, 36, 0.18), 0 2px 6px rgba(29, 41, 32, 0.08);
+  --shadow-sheet: 0 14px 32px -6px rgba(29, 41, 32, 0.16);
+
+  --grain-opacity: 0.026;
+  --grain-blend: multiply;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #131012;
+  --surface: #1C181A;
+  --surface-2: #262124;
+  --line: #3A3236;
+
+  --ink: #F3EDE9;
+  --ink-muted: #B5AAA4;
+  --ink-subtle: #7D7370;
+
+  --brand: #F27AA6;
+  --brand-pressed: #F59BBC;
+  --on-brand: #2B0915;
+  --brand-soft: #3B1A28;
+  --brand-ink: #F59BBC;
+  --logo-brand: #F27AA6;
+  --accent: #F2B84B;
+
+  --paper: #1D1A17;
+  --paper-ink: #CFC5B7;
+  --paper-meta: #998C7C;
+  --paper-edge: #2C2723;
+  --paper-spine: rgba(0, 0, 0, 0.48);
+
+  --success: #5FC08A;
+  --danger: #F07A62;
+  --warning: #F2B84B;
+
+  --shadow-card: none;
+  --shadow-page: 10px 14px 32px rgba(0, 0, 0, 0.55);
+  --shadow-sheet: 0 14px 36px rgba(0, 0, 0, 0.6);
+
+  --grain-opacity: 0.038;
+  --grain-blend: overlay;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --bg: #131012;
+    --surface: #1C181A;
+    --surface-2: #262124;
+    --line: #3A3236;
+
+    --ink: #F3EDE9;
+    --ink-muted: #B5AAA4;
+    --ink-subtle: #7D7370;
+
+    --brand: #F27AA6;
+    --brand-pressed: #F59BBC;
+    --on-brand: #2B0915;
+    --brand-soft: #3B1A28;
+    --brand-ink: #F59BBC;
+    --logo-brand: #F27AA6;
+    --accent: #F2B84B;
+
+    --paper: #1D1A17;
+    --paper-ink: #CFC5B7;
+    --paper-meta: #998C7C;
+    --paper-edge: #2C2723;
+    --paper-spine: rgba(0, 0, 0, 0.48);
+
+    --success: #5FC08A;
+    --danger: #F07A62;
+    --warning: #F2B84B;
+
+    --shadow-card: none;
+    --shadow-page: 10px 14px 32px rgba(0, 0, 0, 0.55);
+    --shadow-sheet: 0 14px 36px rgba(0, 0, 0, 0.6);
+
+    --grain-opacity: 0.038;
+    --grain-blend: overlay;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+a {
+  color: var(--brand);
+}
+
+a:hover {
+  color: var(--brand-pressed);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

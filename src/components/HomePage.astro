@@ -1,0 +1,173 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+
+interface HomeData {
+  title: string;
+  description: string;
+  hero: {
+    eyebrow: string;
+    title: string;
+    tagline: string;
+    note?: string;
+  };
+  specimen: {
+    chapter: string;
+    first: string;
+    second: string;
+    folio: string;
+  };
+  catalogue: {
+    eyebrow: string;
+    title: string;
+  };
+  features: Array<{
+    icon: "privacy" | "account" | "copyright" | "support";
+    title: string;
+    description: string;
+    href: string;
+  }>;
+  pillars: {
+    eyebrow: string;
+    title: string;
+    items: Array<{
+      title: string;
+      description: string;
+    }>;
+  };
+  contact: {
+    eyebrow: string;
+    title: string;
+    general: { label: string; email: string };
+    copyright: { label: string; email: string };
+    replyNote: string;
+  };
+}
+
+interface Props {
+  locale: "id" | "en";
+  data: HomeData;
+}
+
+const { locale, data } = Astro.props;
+const { hero, specimen, catalogue, features, pillars, contact } = data;
+
+const primaryCta = locale === "id" ? { href: "/support", label: "Bantuan & FAQ" } : { href: "/en/support", label: "Support & FAQ" };
+const secondaryCta = locale === "id" ? { href: "/privacy", label: "Kebijakan Privasi" } : { href: "/en/privacy", label: "Privacy Policy" };
+const paperLabel = locale === "id" ? "Kertas" : "Paper";
+---
+
+<Layout title={data.title} description={data.description} locale={locale} slug="">
+  <section class="folio-hero">
+    <div class="folio-hero__copy">
+      <p class="folio-hero__kicker">{hero.eyebrow}</p>
+      <h1 class="folio-hero__title">{hero.title}</h1>
+      <p class="folio-hero__lead">{hero.tagline}</p>
+      <div class="folio-hero__actions">
+        <a href={primaryCta.href} class="btn btn-primary">{primaryCta.label}</a>
+        <a href={secondaryCta.href} class="btn btn-ghost">{secondaryCta.label}</a>
+      </div>
+      {hero.note && <p class="folio-hero__note">{hero.note}</p>}
+    </div>
+
+    <aside class="book-specimen" aria-label={locale === "id" ? "Pratinjau halaman baca NovelID" : "NovelID reading page preview"}>
+      <div class="book-page">
+        <span class="book-page__ribbon" aria-hidden="true"></span>
+        <p class="book-page__chapter">{specimen.chapter}</p>
+        <div class="book-page__prose">
+          <p>{specimen.first}</p>
+          <p>{specimen.second}</p>
+        </div>
+        <div class="book-page__footer">
+          <span class="book-page__folio">{specimen.folio}</span>
+          <div class="book-page__themes">
+            <span class="book-page__themes-label">{paperLabel}</span>
+            <ThemeSwitch locale={locale} />
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="catalogue" aria-labelledby="catalogue-heading">
+    <div class="catalogue__head">
+      <div>
+        <p class="section-eyebrow">{catalogue.eyebrow}</p>
+        <h2 id="catalogue-heading" class="section-title">{catalogue.title}</h2>
+      </div>
+    </div>
+
+    <div class="catalogue__grid">
+      {features.map((item) => (
+        <a href={item.href} class="doc-card">
+          <div class="doc-card__top">
+            <span class="doc-card__icon" aria-hidden="true">
+              {item.icon === "privacy" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z" />
+                  <path d="M9.5 12l1.8 1.8L15 10" />
+                </svg>
+              )}
+              {item.icon === "account" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="8" r="4" />
+                  <path d="M3 20a7 7 0 0 1 14 0" />
+                  <path d="M18 10l3 3m0-3l-3 3" />
+                </svg>
+              )}
+              {item.icon === "copyright" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  <path d="M9 7h7M9 11h5" />
+                </svg>
+              )}
+              {item.icon === "support" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 7l9 6 9-6" />
+                </svg>
+              )}
+            </span>
+            <span class="doc-card__arrow" aria-hidden="true">→</span>
+          </div>
+          <h3 class="doc-card__title">{item.title}</h3>
+          <p class="doc-card__desc">{item.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="folio-band">
+    <div>
+      <p class="section-eyebrow">{pillars.eyebrow}</p>
+      <h2 class="section-title">{pillars.title}</h2>
+      <div class="notes-list">
+        {pillars.items.map((item) => (
+          <div class="note-row">
+            <h3 class="note-row__title">{item.title}</h3>
+            <p class="note-row__desc">{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <aside class="exlibris-card">
+      <div class="exlibris-card__inner">
+        <p class="section-eyebrow">{contact.eyebrow}</p>
+        <h2 class="section-title">{contact.title}</h2>
+        <div class="exlibris-card__rows">
+          <div>
+            <p class="exlibris-card__label">{contact.general.label}</p>
+            <a href={`mailto:${contact.general.email}`} class="exlibris-card__email">{contact.general.email}</a>
+          </div>
+          <div>
+            <p class="exlibris-card__label">{contact.copyright.label}</p>
+            <a href={`mailto:${contact.copyright.email}`} class="exlibris-card__email">{contact.copyright.email}</a>
+          </div>
+        </div>
+        <p class="exlibris-card__meta">{contact.replyNote}</p>
+      </div>
+    </aside>
+  </section>
+</Layout>

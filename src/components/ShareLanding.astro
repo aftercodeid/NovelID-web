@@ -1,0 +1,101 @@
+---
+/*
+ * Share landing for app links: /n/<novelSlugOrId> (novel) and /c/<chapterId> (chapter).
+ * vercel.json rewrites both paths here (Indonesian or English page by Accept-Language).
+ * An install with verified App Links never sees this page; for everyone else the script
+ * offers the app's custom scheme on Android and falls back to Google Play.
+ */
+import Layout from "../layouts/Layout.astro";
+import Logo from "./Logo.astro";
+
+interface Props {
+  locale: "id" | "en";
+}
+
+const { locale } = Astro.props;
+
+const PLAY_URL = "https://play.google.com/store/apps/details?id=com.aftercode.novelid";
+
+const copy =
+  locale === "id"
+    ? {
+        title: "Buka di NovelID",
+        description: "Tautan yang dibagikan dari aplikasi NovelID.",
+        novel: "Ada novel yang dibagikan untukmu",
+        chapter: "Ada bab yang dibagikan untukmu",
+        body: "Tautan ini terbuka di aplikasi NovelID. Kalau aplikasinya belum terpasang, unduh dari Google Play.",
+        open: "Buka di NovelID",
+        play: "Unduh di Google Play",
+        failed: "NovelID belum terbuka. Pasang dari Google Play, lalu ketuk tautannya lagi.",
+      }
+    : {
+        title: "Open in NovelID",
+        description: "A link shared from the NovelID app.",
+        novel: "A novel was shared with you",
+        chapter: "A chapter was shared with you",
+        body: "This link opens in the NovelID app. If the app isn't installed, get it on Google Play.",
+        open: "Open in NovelID",
+        play: "Get it on Google Play",
+        failed: "Couldn't open NovelID. Install it from Google Play, then tap the link again.",
+      };
+---
+
+<Layout title={copy.title} description={copy.description} locale={locale} slug="share" share>
+  <div class="share-wrap">
+    <section class="share" data-share data-failed={copy.failed}>
+      <span class="share__ribbon" aria-hidden="true"></span>
+      <div class="share__mark">
+        <Logo markOnly height={72} />
+      </div>
+      <h1 class="share__title" data-share-title data-chapter={copy.chapter}>{copy.novel}</h1>
+      <p class="share__body">{copy.body}</p>
+      <div class="share__actions">
+        <a class="btn btn-primary" data-share-open hidden>{copy.open}</a>
+        <a class="btn btn-ghost" href={PLAY_URL} rel="noopener">{copy.play}</a>
+      </div>
+      <p class="share__status" role="status" data-share-status></p>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  const OPEN_TIMEOUT_MS = 1500;
+  // Matches vercel.json rewrites: /n/<novelSlugOrId> and /c/<chapterId>.
+  const LINK = /^\/(n|c)\/([a-zA-Z0-9-]{1,128})\/?$/;
+
+  const root = document.querySelector<HTMLElement>("[data-share]");
+  const title = root?.querySelector<HTMLElement>("[data-share-title]");
+  const open = root?.querySelector<HTMLAnchorElement>("[data-share-open]");
+  const status = root?.querySelector<HTMLElement>("[data-share-status]");
+  const match = LINK.exec(window.location.pathname);
+
+  if (root && title && open && status && match) {
+    const [, kind, id] = match;
+    if (kind === "c" && title.dataset.chapter) title.textContent = title.dataset.chapter;
+
+    if (/Android/i.test(navigator.userAgent)) {
+      open.href = `novelid://${kind === "n" ? "novel" : "chapter"}/${id}`;
+      open.hidden = false;
+
+      let timer: number | undefined;
+      const cancel = () => {
+        if (timer !== undefined) window.clearTimeout(timer);
+        timer = undefined;
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancel();
+      });
+      window.addEventListener("pagehide", cancel);
+      window.addEventListener("blur", cancel);
+
+      open.addEventListener("click", () => {
+        cancel();
+        status.textContent = "";
+        timer = window.setTimeout(() => {
+          timer = undefined;
+          if (!document.hidden) status.textContent = root.dataset.failed ?? "";
+        }, OPEN_TIMEOUT_MS);
+      });
+    }
+  }
+</script>

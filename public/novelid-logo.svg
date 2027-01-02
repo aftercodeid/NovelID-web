@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="48" viewBox="0 0 224 48">
+  <g transform="translate(0 2) scale(0.45)">
+    <rect x="20" y="20" width="20" height="82" rx="3" fill="#1F1A17"/>
+    <rect x="20" y="32" width="20" height="4" fill="#C98200"/>
+    <rect x="80" y="20" width="20" height="82" rx="3" fill="#1F1A17"/>
+    <rect x="80" y="84" width="20" height="4" fill="#C98200"/>
+    <path d="M40 20H56L80 102H64L40 20Z" fill="#B02F63"/>
+    <rect x="12" y="102" width="96" height="6" rx="2" fill="#1F1A17"/>
+  </g>
+  <text x="60" y="35" font-family="Literata, Georgia, serif" font-weight="600" font-size="30" letter-spacing="-0.3" fill="#1F1A17">Novel<tspan fill="#B02F63">ID</tspan></text>
+</svg>

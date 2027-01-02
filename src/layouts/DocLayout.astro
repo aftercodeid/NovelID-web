@@ -1,0 +1,104 @@
+---
+import Layout from "./Layout.astro";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  locale: "id" | "en";
+  slug: string;
+  updated?: string;
+  headings: Heading[];
+}
+
+const { title, description, locale, slug, updated, headings } = Astro.props;
+const toc = headings.filter((h) => h.depth === 2);
+
+const labels =
+  locale === "id"
+    ? {
+        kicker: "Dokumen Resmi · NovelID",
+        updated: "Diperbarui",
+        toc: "Pada Halaman Ini",
+        docs: "Dokumen Lainnya",
+      }
+    : {
+        kicker: "Official Document · NovelID",
+        updated: "Updated",
+        toc: "On This Page",
+        docs: "All Documents",
+      };
+
+const docs =
+  locale === "id"
+    ? [
+        { slug: "privacy", href: "/privacy", label: "Kebijakan Privasi" },
+        { slug: "terms", href: "/terms", label: "Ketentuan Layanan" },
+        { slug: "dmca", href: "/dmca", label: "Kebijakan DMCA" },
+        { slug: "delete-account", href: "/delete-account", label: "Hapus Akun" },
+        { slug: "support", href: "/support", label: "Bantuan & Kontak" },
+      ]
+    : [
+        { slug: "privacy", href: "/en/privacy", label: "Privacy Policy" },
+        { slug: "terms", href: "/en/terms", label: "Terms of Service" },
+        { slug: "dmca", href: "/en/dmca", label: "DMCA Policy" },
+        { slug: "delete-account", href: "/en/delete-account", label: "Delete Account" },
+        { slug: "support", href: "/en/support", label: "Support & Contact" },
+      ];
+---
+
+<Layout title={title} description={description} locale={locale} slug={slug}>
+  <div class="chapter-shell">
+    <aside class="chapter-rail" aria-label={labels.toc}>
+      {toc.length > 0 && (
+        <nav class="rail-box" aria-label={labels.toc}>
+          <p class="rail-box__title">{labels.toc}</p>
+          <ol class="rail-list">
+            {toc.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <nav class="rail-box" aria-label={labels.docs}>
+        <p class="rail-box__title">{labels.docs}</p>
+        <ul class="rail-list">
+          {docs.map((doc) => (
+            <li>
+              <a href={doc.href} aria-current={doc.slug === slug ? "page" : undefined}>
+                {doc.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="chapter-sheet">
+      <div class="chapter-header">
+        <span class="chapter-header__kicker">{labels.kicker}</span>
+        {updated && <p class="doc-meta">{labels.updated}: {updated}</p>}
+      </div>
+
+      {toc.length > 0 && (
+        <details class="doc-toc-mobile">
+          <summary>{labels.toc}</summary>
+          <ol>
+            {toc.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </details>
+      )}
+
+      <div class="prose">
+        <slot />
+      </div>
+    </article>
+  </div>
+</Layout>

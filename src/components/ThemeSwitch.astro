@@ -1,0 +1,38 @@
+---
+interface Props {
+  locale: "id" | "en";
+}
+
+const { locale } = Astro.props;
+
+const themes =
+  locale === "id"
+    ? [
+        { id: "light", label: "Tema Terang", swatch: "#FBF8F4" },
+        { id: "sepia", label: "Tema Sepia", swatch: "#EADBBD" },
+        { id: "sage", label: "Tema Sage", swatch: "#DCE7D2" },
+        { id: "dark", label: "Tema Gelap", swatch: "#1C181A" },
+      ]
+    : [
+        { id: "light", label: "Light theme", swatch: "#FBF8F4" },
+        { id: "sepia", label: "Sepia theme", swatch: "#EADBBD" },
+        { id: "sage", label: "Sage theme", swatch: "#DCE7D2" },
+        { id: "dark", label: "Dark theme", swatch: "#1C181A" },
+      ];
+
+const groupLabel = locale === "id" ? "Pilih tema kertas" : "Choose paper theme";
+---
+
+<div class="theme-switch" role="group" aria-label={groupLabel} data-theme-group>
+  {themes.map((t) => (
+    <button
+      type="button"
+      class="theme-swatch"
+      style={`--swatch: ${t.swatch}`}
+      data-theme-btn={t.id}
+      aria-label={t.label}
+      title={t.label}
+      aria-pressed="false"
+    />
+  ))}
+</div>
